@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Компьютерный Клуб</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan: #00f5ff;
+    --magenta: #ff006e;
+    --yellow: #ffbe0b;
+    --dark: #050a0e;
+    --dark2: #0a1520;
+    --dark3: #0f1e2e;
+    --text: #c8e6f0;
+    --grid: rgba(0,245,255,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    box-shadow: 0 0 12px var(--cyan), 0 0 24px var(--cyan);
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,245,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.18s ease, width 0.2s, height 0.2s;
+    transform: translate(-50%, -50%);
+  }
+
+  .grid-bg {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .scanlines {
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    height: 70px;
+    background: rgba(5,10,14,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,245,255,0.15);
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-shadow: 0 0 20px var(--cyan);
+  }
+  .logo span { color: var(--magenta); text-shadow: 0 0 20px var(--magenta); }
+
+  .nav-links {
+    display: flex; gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--cyan);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--dark);
+    background: var(--cyan);
+    border: none;
+    padding: 10px 24px;
+    cursor: none;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    transition: all 0.2s;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .nav-btn:hover {
+    background: var(--magenta);
+    box-shadow: 0 0 24px var(--magenta);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 0 8%;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .hero-content { max-width: 700px; }
+
+  .hero-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 40px; height: 1px;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .hero h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 .line1 { display: block; color: #fff; }
+  .hero h1 .line2 {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--cyan);
+    text-shadow: 0 0 40px rgba(0,245,255,0.3);
+  }
+  .hero h1 .line3 {
+    display: block;
+    background: linear-gradient(90deg, var(--magenta), var(--yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: rgba(200,230,240,0.7);
+    margin-bottom: 2.5rem;
+    max-width: 480px;
+  }
+
+  .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .btn-primary {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    background: var(--cyan);
+    color: var(--dark);
+    border: none;
+    cursor: none;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    transition: all 0.2s;
+  }
+  .btn-primary:hover {
+    background: var(--magenta);
+    box-shadow: 0 0 40px var(--magenta), 0 0 80px rgba(255,0,110,0.3);
+    transform: translateY(-2px);
+  }
+
+  .btn-outline {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    background: transparent;
+    color: var(--cyan);
+    border: 1px solid rgba(0,245,255,0.4);
+    cursor: none;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    transition: all 0.2s;
+  }
+  .btn-outline:hover {
+    border-color: var(--cyan);
+    background: rgba(0,245,255,0.08);
+    box-shadow: 0 0 24px rgba(0,245,255,0.2);
+  }
+
+  /* Hero visual */
+  .hero-visual {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 50%;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .monitor-wrap {
+    position: relative;
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+
+  .monitor {
+    width: 340px;
+    background: var(--dark3);
+    border: 2px solid rgba(0,245,255,0.3);
+    border-radius: 8px;
+    box-shadow:
+      0 0 0 1px rgba(0,245,255,0.1),
+      0 0 60px rgba(0,245,255,0.15),
+      0 0 120px rgba(0,245,255,0.05),
+      inset 0 0 40px rgba(0,245,255,0.03);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .monitor::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+    animation: scan 3s linear infinite;
+  }
+  @keyframes scan {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .monitor-screen {
+    background: #020c14;
+    border-radius: 4px;
+    padding: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    line-height: 1.8;
+    min-height: 200px;
+  }
+  .monitor-screen .c { color: var(--cyan); }
+  .monitor-screen .m { color: var(--magenta); }
+  .monitor-screen .y { color: var(--yellow); }
+  .monitor-screen .g { color: #00ff88; }
+
+  .monitor-stand {
+    width: 60px; height: 40px;
+    background: var(--dark3);
+    margin: 0 auto;
+    border: 1px solid rgba(0,245,255,0.15);
+    clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+  }
+  .monitor-base {
+    width: 120px; height: 8px;
+    background: var(--dark3);
+    margin: 0 auto;
+    border: 1px solid rgba(0,245,255,0.15);
+    border-radius: 2px;
+  }
+
+  .orbit {
+    position: absolute;
+    width: 480px; height: 480px;
+    border: 1px solid rgba(0,245,255,0.06);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: rotate 20s linear infinite;
+  }
+  .orbit::after {
+    content: '';
+    position: absolute;
+    width: 8px; height: 8px;
+    background: var(--cyan);
+    border-radius: 50%;
+    top: -4px; left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 12px var(--cyan);
+  }
+  .orbit2 {
+    width: 560px; height: 560px;
+    border-color: rgba(255,0,110,0.05);
+    animation-duration: 30s;
+    animation-direction: reverse;
+  }
+  .orbit2::after { background: var(--magenta); box-shadow: 0 0 12px var(--magenta); }
+  @keyframes rotate { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  /* STATS */
+  .stats-bar {
+    position: relative; z-index: 2;
+    background: var(--dark2);
+    border-top: 1px solid rgba(0,245,255,0.1);
+    border-bottom: 1px solid rgba(0,245,255,0.1);
+    padding: 24px 8%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+  }
+
+  .stat-item {
+    text-align: center;
+    padding: 20px;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .stat-item:hover { background: rgba(0,245,255,0.04); }
+  .stat-item + .stat-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 20%; bottom: 20%;
+    width: 1px;
+    background: rgba(0,245,255,0.1);
+  }
+  .stat-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,245,255,0.5);
+    display: block;
+  }
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: rgba(200,230,240,0.5);
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative; z-index: 2;
+    padding: 100px 8%;
+  }
+
+  .section-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 5px;
+    color: var(--magenta);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-tag::before { content: '//'; color: rgba(255,0,110,0.4); }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 3rem;
+    color: #fff;
+  }
+  .section-title span { color: var(--cyan); }
+
+  /* PC CARDS */
+  .pc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .pc-card {
+    background: var(--dark2);
+    border: 1px solid rgba(0,245,255,0.1);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+  .pc-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0,245,255,0.4);
+    box-shadow: 0 0 40px rgba(0,245,255,0.1);
+  }
+  .pc-card.featured {
+    border-color: rgba(255,0,110,0.3);
+    background: linear-gradient(135deg, var(--dark2), rgba(255,0,110,0.05));
+  }
+  .pc-card.featured:hover { border-color: var(--magenta); box-shadow: 0 0 40px rgba(255,0,110,0.15); }
+
+  .pc-badge {
+    position: absolute; top: 0; right: 28px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    background: var(--magenta);
+    color: #fff;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%);
+  }
+
+  .pc-tier {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .pc-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 1.2rem;
+  }
+
+  .pc-specs { list-style: none; margin-bottom: 1.5rem; }
+  .pc-specs li {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: rgba(200,230,240,0.7);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(0,245,255,0.06);
+    display: flex; justify-content: space-between;
+  }
+  .pc-specs li span { color: var(--text); }
+
+  .pc-price {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 16px rgba(0,245,255,0.4);
+  }
+  .pc-price small {
+    font-size: 0.8rem;
+    color: rgba(200,230,240,0.5);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .pc-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0;
+    background: linear-gradient(to bottom, var(--cyan), transparent);
+    transition: height 0.4s;
+  }
+  .pc-card:hover::before { height: 100%; }
+
+  /* SERVICES */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: rgba(0,245,255,0.05);
+    border: 1px solid rgba(0,245,255,0.1);
+  }
+
+  .service-item {
+    background: var(--dark);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .service-item:hover { background: var(--dark2); }
+
+  .service-icon { font-size: 2.5rem; margin-bottom: 1.2rem; display: block; }
+  .service-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.8rem;
+    letter-spacing: 1px;
+  }
+  .service-desc {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(200,230,240,0.6);
+  }
+  .service-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .service-item:hover::after { transform: scaleX(1); }
+
+  /* SCHEDULE */
+  .schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .schedule-table th {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(0,245,255,0.2);
+    text-align: left;
+  }
+  .schedule-table td {
+    padding: 16px 24px;
+    font-size: 0.85rem;
+    color: rgba(200,230,240,0.8);
+    border-bottom: 1px solid rgba(0,245,255,0.05);
+  }
+  .schedule-table tr:hover td {
+    background: rgba(0,245,255,0.03);
+    color: var(--text);
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
+  .badge-cyan { background: rgba(0,245,255,0.15); color: var(--cyan); border: 1px solid rgba(0,245,255,0.3); }
+  .badge-magenta { background: rgba(255,0,110,0.15); color: var(--magenta); border: 1px solid rgba(255,0,110,0.3); }
+  .badge-yellow { background: rgba(255,190,11,0.15); color: var(--yellow); border: 1px solid rgba(255,190,11,0.3); }
+
+  /* GALLERY */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 200px 200px;
+    gap: 8px;
+  }
+  .gallery-item {
+    background: var(--dark3);
+    border: 1px solid rgba(0,245,255,0.08);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .gallery-item:first-child { grid-row: 1 / 3; }
+  .gallery-item:hover {
+    border-color: rgba(0,245,255,0.3);
+    box-shadow: 0 0 30px rgba(0,245,255,0.08);
+  }
+  .gallery-item::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 16px;
+    background: linear-gradient(transparent, rgba(5,10,14,0.9));
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    transform: translateY(100%);
+    transition: transform 0.3s;
+  }
+  .gallery-item:hover::after { transform: translateY(0); }
+
+  /* CONTACT */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  .contact-info p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(200,230,240,0.6);
+    margin-bottom: 2rem;
+  }
+  .contact-details { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .contact-details li {
+    display: flex; align-items: center; gap: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: rgba(200,230,240,0.8);
+  }
+  .contact-details li .icon {
+    font-size: 1.2rem;
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(0,245,255,0.2);
+    flex-shrink: 0;
+    color: var(--cyan);
+  }
+
+  .contact-form { display: flex; flex-direction: column; gap: 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: var(--dark2);
+    border: 1px solid rgba(0,245,255,0.15);
+    color: var(--text);
+    padding: 12px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.3s;
+    resize: none;
+    cursor: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 16px rgba(0,245,255,0.1);
+  }
+  .form-group select option { background: var(--dark2); }
+
+  .submit-btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 16px;
+    background: transparent;
+    color: var(--cyan);
+    border: 1px solid rgba(0,245,255,0.4);
+    cursor: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--cyan);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+    z-index: 0;
+  }
+  .submit-btn:hover::before { transform: scaleX(1); }
+  .submit-btn:hover { color: var(--dark); }
+  .submit-btn span { position: relative; z-index: 1; }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 2;
+    background: var(--dark2);
+    border-top: 1px solid rgba(0,245,255,0.1);
+    padding: 40px 8%;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: 0 0 16px var(--cyan);
+  }
+  .footer-logo span { color: var(--magenta); }
+  .footer-copy {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: rgba(200,230,240,0.3);
+    text-transform: uppercase;
+  }
+  .footer-social { display: flex; gap: 16px; }
+  .social-link {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,245,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    cursor: none;
+  }
+  .social-link:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,245,255,0.2);
+  }
+
+  .glitch { animation: glitch-skew 4s infinite linear alternate-reverse; }
+  @keyframes glitch-skew {
+    0%,95% { transform: skew(0deg); }
+    96% { transform: skew(1deg); }
+    97% { transform: skew(-1deg); }
+    100% { transform: skew(0deg); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .cursor-blink { border-right: 2px solid var(--cyan); animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { border-color: transparent; } }
+
+  /* NOISE */
+  .noise {
+    position: fixed; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  @media (max-width: 900px) {
+    .hero-visual { display: none; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gallery-item:first-child { grid-row: auto; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    nav .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+<div class="grid-bg"></div>
+<div class="scanlines"></div>
+<div class="noise"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo glitch">NEX<span>US</span></div>
+  <ul class="nav-links">
+    <li><a href="#pcs">Конфиги</a></li>
+    <li><a href="#services">Услуги</a></li>
+    <li><a href="#schedule">Расписание</a></li>
+    <li><a href="#contact">Связь</a></li>
+  </ul>
+  <button class="nav-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Забронировать</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-content">
+    <div class="hero-tag">Компьютерный клуб нового поколения</div>
+    <h1>
+      <span class="line1">ИГРАЙ</span>
+      <span class="line2">НА ПИКЕ</span>
+      <span class="line3">МОЩНОСТИ</span>
+    </h1>
+    <p class="hero-desc">
+      Топовое железо, профессиональные периферийные устройства и атмосфера для настоящих геймеров.
+      Твоё превосходство начинается здесь.
+    </p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('pcs').scrollIntoView({behavior:'smooth'})">Выбрать место</button>
+      <button class="btn-outline" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Забронировать</button>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="orbit"></div>
+    <div class="orbit orbit2"></div>
+    <div class="monitor-wrap">
+      <div class="monitor">
+        <div class="monitor-screen" id="terminal">
+          <div><span class="c">NEXUS_OS</span> <span class="g">v4.2.0</span></div>
+          <div><span class="m">$ </span><span class="c">system.init()</span></div>
+          <div><span class="g">✓ </span>GPU: RTX 4090 24GB</div>
+          <div><span class="g">✓ </span>CPU: i9-14900K</div>
+          <div><span class="g">✓ </span>RAM: 64GB DDR5</div>
+          <div><span class="g">✓ </span>Display: 240Hz 1ms</div>
+          <div><span class="y">► </span>FPS: <span class="y" id="fps-counter">--</span></div>
+          <div><span class="y">► </span>PING: <span class="c" id="ping-counter">--</span>ms</div>
+          <div>&nbsp;</div>
+          <div><span class="m">$ </span><span id="typing-line" class="cursor-blink"></span></div>
+        </div>
+      </div>
+      <div class="monitor-stand"></div>
+      <div class="monitor-base"></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar reveal" id="stats-bar">
+  <div class="stat-item">
+    <span class="stat-number" data-target="120">0</span>
+    <span class="stat-label">Мест</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" data-target="240">0</span>
+    <span class="stat-label">Гц мониторы</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" data-target="4090">0</span>
+    <span class="stat-label">RTX серия</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" data-target="24">0</span>
+    <span class="stat-label">Часа работы</span>
+  </div>
+</div>
+
+<!-- PCs -->
+<section id="pcs">
+  <div class="section-tag reveal">Конфигурации</div>
+  <h2 class="section-title reveal">Выбери <span>свою зону</span></h2>
+  <div class="pc-grid">
+    <div class="pc-card reveal">
+      <div class="pc-tier">// Зона Старт</div>
+      <div class="pc-name">ALPHA</div>
+      <ul class="pc-specs">
+        <li>GPU <span>RTX 3080</span></li>
+        <li>CPU <span>i7-13700K</span></li>
+        <li>RAM <span>32GB DDR5</span></li>
+        <li>Monitor <span>165Hz IPS</span></li>
+        <li>Audio <span>HyperX Cloud</span></li>
+      </ul>
+      <div class="pc-price">180 ₸ <small>/ час</small></div>
+    </div>
+    <div class="pc-card featured reveal">
+      <div class="pc-badge">Топ выбор</div>
+      <div class="pc-tier">// Зона Про</div>
+      <div class="pc-name">SIGMA</div>
+      <ul class="pc-specs">
+        <li>GPU <span>RTX 4080</span></li>
+        <li>CPU <span>i9-13900K</span></li>
+        <li>RAM <span>64GB DDR5</span></li>
+        <li>Monitor <span>240Hz QHD</span></li>
+        <li>Audio <span>SteelSeries Arctis</span></li>
+      </ul>
+      <div class="pc-price">280 ₸ <small>/ час</small></div>
+    </div>
+    <div class="pc-card reveal">
+      <div class="pc-tier">// Зона Элита</div>
+      <div class="pc-name">OMEGA</div>
+      <ul class="pc-specs">
+        <li>GPU <span>RTX 4090 24GB</span></li>
+        <li>CPU <span>i9-14900K</span></li>
+        <li>RAM <span>128GB DDR5</span></li>
+        <li>Monitor <span>360Hz OLED</span></li>
+        <li>Audio <span>Sennheiser HD</span></li>
+      </ul>
+      <div class="pc-price">450 ₸ <small>/ час</small></div>
+    </div>
+    <div class="pc-card reveal">
+      <div class="pc-tier">// Зона VIP</div>
+      <div class="pc-name">NEXUS VIP</div>
+      <ul class="pc-specs">
+        <li>GPU <span>Dual RTX 4090</span></li>
+        <li>CPU <span>Threadripper 7970X</span></li>
+        <li>RAM <span>256GB DDR5</span></li>
+        <li>Monitor <span>3× 27" 360Hz</span></li>
+        <li>Extras <span>Sim-Racing rig</span></li>
+      </ul>
+      <div class="pc-price">800 ₸ <small>/ час</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-tag reveal">Что мы предлагаем</div>
+  <h2 class="section-title reveal">Наши <span>сервисы</span></h2>
+  <div class="services-grid reveal">
+    <div class="service-item">
+      <span class="service-icon">🎮</span>
+      <div class="service-name">Игровая Зона</div>
+      <p class="service-desc">Более 500+ игр в библиотеке. Все новинки в день выхода. Battle royale, MMO, симуляторы и киберспорт.</p>
+    </div>
+    <div class="service-item">
+      <span class="service-icon">🏆</span>
+      <div class="service-name">Турниры</div>
+      <p class="service-desc">Еженедельные турниры с призовыми фондами. CS2, Dota 2, Valorant, FIFA. Рейтинговая система клуба.</p>
+    </div>
+    <div class="service-item">
+      <span class="service-icon">🍕</span>
+      <div class="service-name">Фуд-корт</div>
+      <p class="service-desc">Собственная кухня: бургеры, роллы, кофе, энергетики. Доставка прямо на рабочее место.</p>
+    </div>
+    <div class="service-item">
+      <span class="service-icon">📡</span>
+      <div class="service-name">Стриминг</div>
+      <p class="service-desc">Профессиональные студии для стриминга и контента. Greenscreen, световое оборудование, запись.</p>
+    </div>
+    <div class="service-item">
+      <span class="service-icon">🎧</span>
+      <div class="service-name">VR Арена</div>
+      <p class="service-desc">Полноценная VR-зона с Meta Quest 3, Valve Index. Мультиплеер VR до 8 игроков одновременно.</p>
+    </div>
+    <div class="service-item">
+      <span class="service-icon">📱</span>
+      <div class="service-name">Мобильный Gaming</div>
+      <p class="service-desc">Планшеты, Nintendo Switch, Xbox Cloud Gaming. Мобильные устройства премиум-класса.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="section-tag reveal">Расписание событий</div>
+  <h2 class="section-title reveal">Ближайшие <span>турниры</span></h2>
+  <table class="schedule-table reveal">
+    <thead>
+      <tr>
+        <th>Дата</th>
+        <th>Событие</th>
+        <th>Игра</th>
+        <th>Призовой фонд</th>
+        <th>Статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>20 Апр, 18:00</td>
+        <td>NEXUS Weekly Cup #12</td>
+        <td>CS2 5v5</td>
+        <td>50 000 ₸</td>
+        <td><span class="badge badge-cyan">Открыт</span></td>
+      </tr>
+      <tr>
+        <td>22 Апр, 20:00</td>
+        <td>Battle Royale Night</td>
+        <td>PUBG / Warzone</td>
+        <td>30 000 ₸</td>
+        <td><span class="badge badge-cyan">Открыт</span></td>
+      </tr>
+      <tr>
+        <td>25 Апр, 16:00</td>
+        <td>Valorant Clash Series</td>
+        <td>Valorant 5v5</td>
+        <td>80 000 ₸</td>
+        <td><span class="badge badge-yellow">Скоро</span></td>
+      </tr>
+      <tr>
+        <td>28 Апр, 14:00</td>
+        <td>FIFA Masters League</td>
+        <td>EA FC 25</td>
+        <td>25 000 ₸</td>
+        <td><span class="badge badge-cyan">Открыт</span></td>
+      </tr>
+      <tr>
+        <td>1 Май, 12:00</td>
+        <td>NEXUS Grand Prix</td>
+        <td>Dota 2</td>
+        <td>200 000 ₸</td>
+        <td><span class="badge badge-magenta">Регистрация</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- GALLERY -->
+<section>
+  <div class="section-tag reveal">Атмосфера</div>
+  <h2 class="section-title reveal">Наш <span>клуб</span></h2>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item" data-label="// Главный зал">🖥️</div>
+    <div class="gallery-item" data-label="// VIP зона">👾</div>
+    <div class="gallery-item" data-label="// VR арена">🥽</div>
+    <div class="gallery-item" data-label="// Стриминг студия">📹</div>
+    <div class="gallery-item" data-label="// Фуд-корт">🍔</div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-tag reveal">Связь</div>
+  <h2 class="section-title reveal">Забронируй <span>место</span></h2>
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <p>Оставь заявку и мы забронируем для тебя лучшее место. Также можешь просто прийти — у нас всегда найдётся место для геймера.</p>
+      <ul class="contact-details">
+        <li><div class="icon">📍</div>ул. Абая 150, ТЦ Galaxy, 3 этаж, Алматы</li>
+        <li><div class="icon">📞</div>+7 (727) 888-44-22</li>
+        <li><div class="icon">⏰</div>24/7 без выходных</li>
+        <li><div class="icon">✉️</div>nexus.kz@gameclubs.kz</li>
+      </ul>
+    </div>
+    <div class="contact-form reveal">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Имя</label>
+          <input type="text" placeholder="Твой никнейм">
+        </div>
+        <div class="form-group">
+          <label>Телефон</label>
+          <input type="tel" placeholder="+7 (___) ___-__-__">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Зона</label>
+        <select>
+          <option>ALPHA — 180 ₸/час</option>
+          <option>SIGMA — 280 ₸/час</option>
+          <option>OMEGA — 450 ₸/час</option>
+          <option>NEXUS VIP — 800 ₸/час</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Дата</label>
+          <input type="date">
+        </div>
+        <div class="form-group">
+          <label>Время</label>
+          <input type="time">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Комментарий</label>
+        <textarea rows="3" placeholder="Особые пожелания..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="handleSubmit(this)">
+        <span>Отправить заявку &#8594;</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEX<span>US</span></div>
+  <div class="footer-copy">© 2026 NEXUS Gaming Club. Алматы, Казахстан</div>
+  <div class="footer-social">
+    <a class="social-link" href="#">TG</a>
+    <a class="social-link" href="#">IN</a>
+    <a class="social-link" href="#">YT</a>
+    <a class="social-link" href="#">VK</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('button, a, input, select, textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      ring.style.width = '50px'; ring.style.height = '50px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.width = '36px'; ring.style.height = '36px';
+    });
+  });
+
+  // Terminal typing
+  const commands = [
+    'nexus.launch_game("CS2")',
+    'nexus.book_seat(zone="OMEGA")',
+    'system.fps_boost(true)',
+    'nexus.join_tournament()',
+    'config.rgb_mode = "EPIC"',
+  ];
+  let cmdIdx = 0, charIdx = 0;
+  const typingEl = document.getElementById('typing-line');
+
+  function typeCommand() {
+    const cmd = commands[cmdIdx];
+    if (charIdx < cmd.length) {
+      typingEl.textContent = cmd.slice(0, ++charIdx);
+      setTimeout(typeCommand, 60 + Math.random() * 40);
+    } else {
+      setTimeout(() => {
+        charIdx = 0;
+        cmdIdx = (cmdIdx + 1) % commands.length;
+        typingEl.textContent = '';
+        typeCommand();
+      }, 2000);
+    }
+  }
+  setTimeout(typeCommand, 1000);
+
+  // Live fps/ping
+  const fpsEl = document.getElementById('fps-counter');
+  const pingEl = document.getElementById('ping-counter');
+  function updateStats() {
+    fpsEl.textContent = (230 + Math.floor(Math.random() * 30)).toString();
+    pingEl.textContent = (3 + Math.floor(Math.random() * 5)).toString();
+  }
+  setInterval(updateStats, 800);
+  updateStats();
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Counter animation
+  function animateCounter(el, target, duration = 1500) {
+    let start = 0;
+    const step = timestamp => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      el.textContent = Math.floor(progress * target);
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = target;
+    };
+    requestAnimationFrame(step);
+  }
+
+  const statsBar = document.getElementById('stats-bar');
+  const statsObserver = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      document.querySelectorAll('[data-target]').forEach(el => {
+        animateCounter(el, parseInt(el.dataset.target));
+      });
+      statsObserver.disconnect();
+    }
+  }, { threshold: 0.5 });
+  statsObserver.observe(statsBar);
+
+  // Form submit
+  function handleSubmit(btn) {
+    const span = btn.querySelector('span');
+    span.textContent = 'Отправляем...';
+    btn.disabled = true;
+    setTimeout(() => {
+      span.textContent = '✓ Заявка принята!';
+      btn.style.background = 'rgba(0,255,136,0.1)';
+      btn.style.color = '#00ff88';
+      btn.style.borderColor = '#00ff88';
+      setTimeout(() => {
+        span.textContent = 'Отправить заявку →';
+        btn.disabled = false;
+        btn.style.background = '';
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }, 3000);
+    }, 1500);
+  }
+</script>
+</body>
+</html>
